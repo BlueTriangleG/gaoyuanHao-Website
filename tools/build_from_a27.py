@@ -198,5 +198,10 @@ rep("    var nextI = 0, active = [], fdirty = false; ctx.setTransform(1, 0, 0, 1
 rep("    gsap.set(h1.querySelectorAll('.m1-mask'), { clearProps: 'transform' });\n",
     "    var m1m = h1.querySelectorAll('.m1-mask'); if (m1m.length) gsap.set(m1m, { clearProps: 'transform' });\n")
 
+# ── job title (gavin 12-10): AI Engineer at Senatra ──
+rep('<p class="v4-lead">I lead agent engineering at Senatra.</p>', '<p class="v4-lead">I\'m an AI Engineer at Senatra.</p>')
+rep('Voice &amp; AI Lead Engineer, setting the technical direction for our agents.',
+    'AI Engineer, working on agentic systems and full-stack development.')
+
 open(out, 'w', encoding='utf-8').write(s)
 print('ok', len(s))
