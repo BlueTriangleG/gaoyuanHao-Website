@@ -17,9 +17,22 @@
   var loading = null;
   var openingStarted = 0;  // 开场开始的时刻（performance.now）
   var lastTick = 0, lastHover = 0;
+  var keep = null;         // iOS：循环播放的无声 <audio>，让 Web Audio 不被静音键吞掉
+
+  // iOS：Web Audio 默认是 ambient 类别，静音键一开就没声。iOS 17+ 用 audioSession，旧版靠播一个无声 <audio> 把类别抬到 playback。
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  function keepAlive() {
+    if (keep) { if (keep.paused) keep.play().catch(function () {}); return; }
+    keep = document.createElement('audio');
+    keep.setAttribute('playsinline', ''); keep.setAttribute('x-webkit-airplay', 'deny'); keep.preload = 'auto'; keep.loop = true; keep.controls = false;
+    keep.src = 'data:audio/wav;base64,UklGRsQPAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YaAPAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
+    keep.style.display = 'none'; document.body.appendChild(keep);
+    window.__sfxKeep = keep;
+    keep.play().catch(function () {});
+  }
 
   function store(v) { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) {} }
-  function stored() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
+  function stored() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }   // null = 没选过（默认开）、'1' 开过、'0' 关过
 
   /* ---------- 按钮 ---------- */
   var css = document.createElement('style');
@@ -77,9 +90,9 @@
   }
 
   function paint() {
-    btn.classList.toggle('on', running);
-    btn.setAttribute('aria-pressed', String(running));
-    btn.setAttribute('aria-label', running ? 'Sound on. Turn sound off' : 'Sound off. Turn sound on');
+    btn.classList.toggle('on', wantOn);
+    btn.setAttribute('aria-pressed', String(wantOn));
+    btn.setAttribute('aria-label', wantOn ? 'Sound on. Turn sound off' : 'Sound off. Turn sound on');
   }
 
   /* ---------- 加载（点开才下载） ---------- */
@@ -111,7 +124,7 @@
     ambSrc = ctx.createBufferSource(); ambSrc.buffer = ambBuf; ambSrc.loop = true; ambSrc.connect(ambGain);
     ambSrc.start(0);
     ambGain.gain.setValueAtTime(0, ctx.currentTime);
-    ambGain.gain.linearRampToValueAtTime(0.8, ctx.currentTime + 2.5);
+    ambGain.gain.linearRampToValueAtTime(1, ctx.currentTime + 2.5);
   }
   function stopAmbient() {
     if (!ambSrc) return;
@@ -122,7 +135,7 @@
   function playOpening(offsetSec) {
     if (!running || !openBuf) return;
     var o = Math.max(0, offsetSec || 0); if (o > 3.2) return;
-    var s = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = 0.5;
+    var s = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = 0.7;
     s.buffer = openBuf; s.connect(g); g.connect(master); s.start(0, o);
   }
 
@@ -145,53 +158,61 @@
       var s = ctx.createBufferSource(); s.buffer = noise();
       var f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.1;
       f.frequency.setValueAtTime(700, t); f.frequency.exponentialRampToValueAtTime(2400, t + 0.3);
-      s.connect(f); f.connect(g); env(g, t, 0.05, 0.07, 0.26); s.start(t, Math.random() * 0.1, 0.4);
+      s.connect(f); f.connect(g); env(g, t, 0.11, 0.07, 0.26); s.start(t, Math.random() * 0.1, 0.4);
     } else if (kind === 'click') {  // 点击：短促柔和的一下
       var o = ctx.createOscillator(); o.type = 'sine';
       o.frequency.setValueAtTime(1500, t); o.frequency.exponentialRampToValueAtTime(800, t + 0.05);
-      o.connect(g); env(g, t, 0.07, 0.003, 0.07); o.start(t); o.stop(t + 0.12);
+      o.connect(g); env(g, t, 0.14, 0.003, 0.07); o.start(t); o.stop(t + 0.12);
     } else if (kind === 'hover') {  // hover：更轻更高
       var h = ctx.createOscillator(); h.type = 'sine'; h.frequency.value = 2300;
-      h.connect(g); env(g, t, 0.022, 0.004, 0.05); h.start(t); h.stop(t + 0.09);
+      h.connect(g); env(g, t, 0.04, 0.004, 0.05); h.start(t); h.stop(t + 0.09);
     } else if (kind === 'on') {     // 刚打开：两个音的小提示
       [[660, 0], [990, 0.09]].forEach(function (p) {
         var q = ctx.createOscillator(), qg = ctx.createGain(); q.type = 'sine'; q.frequency.value = p[0];
-        q.connect(qg); qg.connect(master); env(qg, t + p[1], 0.05, 0.01, 0.4); q.start(t + p[1]); q.stop(t + p[1] + 0.5);
+        q.connect(qg); qg.connect(master); env(qg, t + p[1], 0.09, 0.01, 0.4); q.start(t + p[1]); q.stop(t + p[1] + 0.5);
       });
     }
   }
 
   /* ---------- 开关 ---------- */
   function turnOn(fromUser) {
-    wantOn = true; store(true);
-    getCtx();
+    wantOn = true; store(true); paint();
+    getCtx(); keepAlive();
     var rs = ctx.state === 'running' ? Promise.resolve() : ctx.resume();
     return Promise.all([rs, load()]).then(function () {
       if (!wantOn) return;
       if (ctx.state !== 'running') return;   // 没有用户手势：等下一次手势
-      running = true; paint(); startAmbient();
+      running = true; startAmbient();
       if (fromUser) sfx('on');
       // 开场进行中就开的：把 riser/shimmer 对准炸开那一下
       if (openingStarted) playOpening((performance.now() - openingStarted) / 1000);
-    }).catch(function () { running = false; paint(); });
+    }).catch(function () { running = false; });
   }
   function turnOff() {
-    wantOn = false; store(false); running = false; paint(); stopAmbient();
+    wantOn = false; store(false); running = false; paint(); stopAmbient(); if (keep) keep.pause();
   }
   btn.addEventListener('click', function (e) {
     e.stopPropagation();
-    if (running) turnOff(); else turnOn(true);
+    if (wantOn) turnOff(); else turnOn(true);
   });
 
-  /* 已开过的访客：回来就接着开。浏览器不让自动播，第一次手势时补上 */
-  if (stored()) {
-    wantOn = true; getCtx(); load().catch(function () {});
-    ctx.resume().then(function () { if (ctx.state === 'running') turnOn(false); }).catch(function () {});
-    var unlock = function () {
-      removeEventListener('pointerdown', unlock, true); removeEventListener('keydown', unlock, true); removeEventListener('touchend', unlock, true);
-      if (wantOn && !running) turnOn(false);
+  /* 默认开：没选过或选过「开」都算开。浏览器不让无手势自动播，所以第一次手势（点、触摸结束、按键，滚动不算）才真正启动；
+   * 启动失败（iOS 要 touchend/click 才算）就留着监听，等下一次手势。点喇叭本身不算启动，点它就是关。 */
+  var pref = stored();
+  wantOn = pref !== '0'; paint();
+  if (pref === '1') {      // 明确开过的回访者：先预载，能自动播的浏览器（Chrome 有互动记录）直接起
+    getCtx(); load().catch(function () {});
+    ctx.resume().then(function () { if (ctx.state === 'running' && wantOn) turnOn(false); }).catch(function () {});
+  }
+  if (wantOn) {
+    var unlock = function (e) {
+      if (!wantOn || running) { done(); return; }
+      if (e && e.target && e.target.closest && e.target.closest('.sfx-btn')) return;
+      turnOn(false).then(function () { if (running) done(); });
     };
-    addEventListener('pointerdown', unlock, true); addEventListener('keydown', unlock, true); addEventListener('touchend', unlock, true);
+    var EV = ['pointerdown', 'touchend', 'click', 'keydown'];
+    var done = function () { EV.forEach(function (n) { removeEventListener(n, unlock, true); }); };
+    EV.forEach(function (n) { addEventListener(n, unlock, true); });
   }
 
   /* ---------- 开场：星星炸开 ----------
