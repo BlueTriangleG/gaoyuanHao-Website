@@ -31,6 +31,14 @@
     keep.play().catch(function () {});
   }
 
+  // iOS 要在手势里同步做三件事才算解锁：resume、立刻播一小段无声 buffer、播无声 <audio>
+  function unlockNow() {
+    getCtx();
+    try { ctx.resume(); } catch (e) {}
+    try { var sb = ctx.createBuffer(1, 1, 22050), ss = ctx.createBufferSource(); ss.buffer = sb; ss.connect(ctx.destination); ss.start(0); } catch (e) {}
+    keepAlive();
+  }
+
   function store(v) { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) {} }
   function stored() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }   // null = 没选过（默认开）、'1' 开过、'0' 关过
 
@@ -193,7 +201,8 @@
   }
   btn.addEventListener('click', function (e) {
     e.stopPropagation();
-    if (wantOn) turnOff(); else turnOn(true);
+    // 显示开着但还没真响（手机上常见）：点喇叭就是把声音叫起来，不是关掉
+    if (wantOn && running) turnOff(); else { unlockNow(); turnOn(true); }
   });
 
   /* 默认开：没选过或选过「开」都算开。浏览器不让无手势自动播，所以第一次手势（点、触摸结束、按键，滚动不算）才真正启动；
@@ -208,9 +217,10 @@
     var unlock = function (e) {
       if (!wantOn || running) { done(); return; }
       if (e && e.target && e.target.closest && e.target.closest('.sfx-btn')) return;
+      unlockNow();
       turnOn(false).then(function () { if (running) done(); });
     };
-    var EV = ['pointerdown', 'touchend', 'click', 'keydown'];
+    var EV = ['touchend', 'click', 'keydown'];   // pointerdown/touchstart 在 iOS 不算激活，在那里先建 AudioContext 反而会卡住
     var done = function () { EV.forEach(function (n) { removeEventListener(n, unlock, true); }); };
     EV.forEach(function (n) { addEventListener(n, unlock, true); });
   }
@@ -269,4 +279,19 @@
     if (!ctx) return;
     if (document.hidden) ctx.suspend(); else if (wantOn) ctx.resume();
   });
+
+  /* ?sfxdebug：屏幕左下角显示声音状态，排查手机没声用 */
+  if (/sfxdebug/.test(location.search)) {
+    var dd = document.createElement('div');
+    dd.style.cssText = 'position:fixed;left:6px;bottom:6px;z-index:99999;background:rgba(0,0,0,.8);color:#0f0;font:11px monospace;padding:6px;white-space:pre;pointer-events:none';
+    document.body.appendChild(dd);
+    var evs = [];
+    ['pointerdown','touchend','click'].forEach(function (n) { addEventListener(n, function () { evs.push(n[0]); if (evs.length > 12) evs.shift(); }, true); });
+    setInterval(function () {
+      dd.textContent = 'want=' + wantOn + ' running=' + running + '\nctx=' + (ctx ? ctx.state + ' t=' + ctx.currentTime.toFixed(1) + ' sr=' + ctx.sampleRate : 'none') +
+        '\namb=' + !!ambBuf + ' open=' + !!openBuf + ' ambSrc=' + !!ambSrc +
+        '\nsession=' + (navigator.audioSession ? navigator.audioSession.type : 'n/a') + ' keep=' + (keep ? (keep.paused ? 'paused' : 'playing') : 'none') +
+        '\nev=' + evs.join('');
+    }, 400);
+  }
 })();
