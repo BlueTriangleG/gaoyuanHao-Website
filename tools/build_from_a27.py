@@ -144,7 +144,7 @@ rep("var ORDER = ['crab-office', 'teams-agent-chat', 'human-harness', 'Kineo', '
 rep("var YEAR = { 'crab-office': '2026', 'human-harness': '2026', 'AI Guitar Reader': '2026' };",
     "var LEAD = { 'Human Harness': 'Main project' };")
 rep("var POS = { 'crab-office': '0% 0%', 'human-harness': '50% 0%', 'AI Guitar Reader': '50% 35%' };",
-    "var POS = { 'crab-office': '0% 0%', 'Human Harness': '50% 0%', 'AI Guitar Reader': '50% 35%' };")
+    "var POS = { 'crab-office': '0% 0%', 'Human Harness': '0% 0%', 'AI Guitar Reader': '50% 35%' };")
 rep("""      var im = g.querySelector('img');
       if (im) return { name: name, desc: desc, img: im.getAttribute('src'), alt: im.getAttribute('alt') || '', year: YEAR[name] || '' };
       var pn = g.querySelector('.m-card-name'), sp = g.querySelectorAll('span');

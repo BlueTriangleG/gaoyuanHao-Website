@@ -2244,7 +2244,7 @@ video {
     if (!groups.length) return;
     var ORDER = ['Human Harness', 'teams-agent-chat', 'crab-office', 'Kineo', 'StyleAI', 'AI Guitar Reader'];
     var LEAD = { 'Human Harness': 'Main project' };
-    var POS = { 'crab-office': '0% 0%', 'Human Harness': '50% 0%', 'AI Guitar Reader': '50% 35%' };
+    var POS = { 'crab-office': '0% 0%', 'Human Harness': '0% 0%', 'AI Guitar Reader': '50% 35%' };
     var data = groups.map(function (g) {
       var name = g.querySelector('h3').textContent.trim(), desc = g.querySelector('p').textContent.trim();
       var im = g.querySelector('img'), repo = g.getAttribute('data-repo') || '', year = g.getAttribute('data-year') || '';
