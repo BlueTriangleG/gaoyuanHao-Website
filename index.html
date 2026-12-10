@@ -1245,6 +1245,7 @@ video {
   .ss-link { align-self: flex-start; font: 500 11px/1.4 Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #1a1a1a;
     text-decoration: underline; text-decoration-color: rgba(26,26,26,.35); text-underline-offset: 4px; }
   .ss-link:hover { text-decoration-color: #1a1a1a; }
+  .ss-note { margin: 0; max-width: 34ch; font-family: 'Playfair Display', serif; font-style: italic; font-size: 15px; line-height: 1.45; color: #6b5f4d; }
   .ss-side { display: flex; flex-direction: column; justify-content: center; padding: clamp(24px, 2.8vw, 44px) clamp(24px, 3.4vw, 56px) clamp(24px, 2.8vw, 44px) 0; }
   .ss-facts { margin: 0; border-top: 1px solid rgba(26,26,26,.16); }
   .ss-facts > div { padding: 18px 0 20px; border-bottom: 1px solid rgba(26,26,26,.16); }
@@ -1613,20 +1614,14 @@ video {
     <section id="about" class="relative min-h-screen py-32 px-8 md:px-24 bg-gradient-to-b from-[#FAF9F6] to-[#FDF4E3]" vid="30">
         <div class="max-w-5xl mx-auto" vid="31"><h2 class="text-4xl text-black mb-12" vid="38">About</h2>
             <p class="v4-lead">I'm an AI Engineer at Senatra.</p><div class="grid grid-cols-1 lg:grid-cols-12 gap-20" vid="32">
-                <div class="lg:col-span-5 order-2 lg:order-1" vid="33">
-                    <div class="aspect-[3/4] bg-gray-200 rounded-sm overflow-hidden" vid="34">
-                        <img loading="lazy" fetchpriority="low" data-src="img/me.jpg" alt="Mirror self-portrait with camera" style="width:100%;height:100%;object-fit:cover">
-                    </div>
-                    <p class="mt-4 text-[11px] uppercase tracking-widest text-gray-400 text-center lg:text-left" vid="36">Mirror self-portrait with camera</p>
-                </div>
-                <div class="lg:col-span-7 order-1 lg:order-2 space-y-8 text-lg leading-relaxed text-gray-700" vid="37">
+                <div class="space-y-8 text-lg leading-relaxed text-gray-700" vid="37" style="grid-column:1/-1;max-width:46rem">
                     
                     <p vid="39">Most of my day goes into how agents run, remember things and hand work to each other, and into the boring parts that decide whether they survive contact with real users: service boundaries, persistence, observability, what happens when something fails halfway.
                     </p>
                     <p vid="40">
                         For the past two years my main thing has been real-time voice: streaming, turn-taking, letting people interrupt, and shaving latency until a phone call with an agent stops feeling like a phone call with an agent.
                     </p>
-                    <p vid="41">Outside work, my main project is <a href="https://github.com/BlueTriangleG/human-harness" target="_blank" rel="noopener" style="text-decoration:underline;text-underline-offset:3px">Human Harness</a>: a long-running AI agent that lives on a Mac, with its own memory, senses and helper agents.</p>
+                    <p vid="41">Outside work, my main project is <a href="https://github.com/BlueTriangleG/human-harness" target="_blank" rel="noopener" style="text-decoration:underline;text-underline-offset:3px">Human Harness</a>: a long-running AI agent that lives on a Mac, with its own memory, senses and helper agents. That agent built this website.</p>
                         <p vid="41">
                         I love photography. I'm a little afraid of time passing, because none of it comes back, and a photo is the only way I know to keep a second of it. Stars are my favourite subject. They're the most honest reminder of how small we are.
                     </p>
@@ -1647,7 +1642,7 @@ video {
                 <div class="flex flex-col md:flex-row gap-4 md:gap-12 border-b border-black/10 pb-12" vid="47" data-y="2026"><p class="v4-yr-m" aria-hidden="true">2026</p><div class="md:w-48 text-[11px] uppercase tracking-widest font-bold pt-2" vid="48">2026 – now</div>
                     <div class="flex-1" vid="49">
                         <h3 class="text-2xl font-bold mb-2" vid="50">Senatra</h3>
-                        <p class="text-lg opacity-80 italic mb-4" vid="51">AI Engineer, working on agentic systems and full-stack development.</p>
+                        <p class="text-lg opacity-80 italic mb-4" vid="51">AI Engineer building agentic systems for aged care. I work across the agent runtime, memory and retrieval, real-time voice and the backend underneath, and I care most about persistence, observability and recovering cleanly when something fails.</p>
                     </div>
                 </div>
 
@@ -1655,7 +1650,7 @@ video {
                 <div class="flex flex-col md:flex-row gap-4 md:gap-12 border-b border-black/10 pb-12" vid="52" data-y="2025"><p class="v4-yr-m" aria-hidden="true">2025</p><div class="md:w-48 text-[11px] uppercase tracking-widest font-bold pt-2" vid="53">2025 – 2026</div>
                     <div class="flex-1" vid="54">
                         <h3 class="text-2xl font-bold mb-2" vid="55">Sendatradie</h3>
-                        <p class="text-lg opacity-80" vid="56">Built a Twilio + OpenAI Realtime phone agent that answers customer calls, and LangGraph agents in the CRM that cut about 70% of manual quoting.</p>
+                        <p class="text-lg opacity-80" vid="56">Started as a full-stack engineer, then moved to applied AI. I built a Twilio + OpenAI Realtime phone agent that answers customer calls, with its streaming modules in Node.js, and LangGraph agents in the CRM that cut about 70% of the manual work in writing quotes.</p>
                     </div>
                 </div>
 
@@ -1663,7 +1658,7 @@ video {
                 <div class="flex flex-col md:flex-row gap-4 md:gap-12 border-b border-black/10 pb-12" vid="57" data-y="2024"><p class="v4-yr-m" aria-hidden="true">2024</p><div class="md:w-48 text-[11px] uppercase tracking-widest font-bold pt-2" vid="58">2024 – 2025</div>
                     <div class="flex-1" vid="59">
                         <h3 class="text-2xl font-bold mb-2" vid="60">Exergenics</h3>
-                        <p class="text-lg opacity-80" vid="61">Intern, building Django services and ETL pipelines.</p>
+                        <p class="text-lg opacity-80" vid="61">Software engineering intern, December 2024 to March 2025. I worked on the backend: services in Django, and the ETL pipelines that move data between systems.</p>
                     </div>
                 </div>
 
@@ -1671,7 +1666,7 @@ video {
                 <div class="flex flex-col md:flex-row gap-4 md:gap-12 border-b border-black/10 pb-12" vid="62" data-y="2023"><p class="v4-yr-m" aria-hidden="true">2023</p><div class="md:w-48 text-[11px] uppercase tracking-widest font-bold pt-2" vid="63">2023 – 2024</div>
                     <div class="flex-1" vid="64">
                         <h3 class="text-2xl font-bold mb-2" vid="65">Bin Hui Communication</h3>
-                        <p class="text-lg opacity-80" vid="66">Intern on embedded systems.</p>
+                        <p class="text-lg opacity-80" vid="66">Intern from December 2023 to February 2024, on the embedded side: software that runs on the device itself, close to the hardware.</p>
                     </div>
                 </div>
 
@@ -1679,7 +1674,7 @@ video {
                 <div class="flex flex-col md:flex-row gap-4 md:gap-12" vid="67" data-y="Edu"><p class="v4-yr-m" aria-hidden="true">Edu</p><div class="md:w-48 text-[11px] uppercase tracking-widest font-bold pt-2" vid="68">Education</div>
                     <div class="flex-1" vid="69">
                         <h3 class="text-2xl font-bold mb-2" vid="70">University of Melbourne</h3>
-                        <p class="text-lg opacity-80" vid="71">BSc and Master of Engineering in Software Engineering; our capstone Kineo won a Merit Award at the 2025 Endeavour Exhibition.</p>
+                        <p class="text-lg opacity-80" vid="71">BSc and Master of Engineering in Software Engineering. Our capstone, Kineo, a learning pathway designer, won a Merit Award at the 2025 Endeavour Exhibition; I was Scrum Master and worked across the full stack.</p>
                     </div>
                 </div>
             </div>
@@ -1694,7 +1689,7 @@ video {
 <div class="group border border-black/10 p-8" data-repo="https://github.com/BlueTriangleG/human-harness" data-year="2026">
 <h3 class="text-xl font-bold mb-4">Human Harness</h3>
 <p class="text-sm opacity-80 mb-6 leading-relaxed">My main project. It gives an AI agent a life on a Mac: one memory shared by every part of it, senses for what is going on, helper agents for heavy jobs, and its own channels to talk on. It keeps at a goal for weeks and writes down what it learns each night.</p>
-<img src="img/proj/human-harness.jpg" alt="Human Harness: the Human.app window with three Humans on one Mac and a conversation with Theo" loading="lazy" decoding="async" style="width:100%;aspect-ratio:16/9;object-fit:cover;object-position:0 0;display:block;border-radius:2px">
+<img src="img/proj/human-harness.jpg" alt="Human Harness console with demo data: a diagram of the agent's parallel minds beside the timeline of what it received, thought, said and did" loading="lazy" decoding="async" style="width:100%;aspect-ratio:16/9;object-fit:cover;object-position:0 0;display:block;border-radius:2px">
 <a class="ss-link" href="https://github.com/BlueTriangleG/human-harness" target="_blank" rel="noopener">View on GitHub</a>
 </div>
 <div class="group border border-black/10 p-8" data-repo="https://github.com/BlueTriangleG/teams-agent-chat" data-year="2026">
@@ -1710,17 +1705,16 @@ video {
 <img src="img/proj/crab-office.jpg" alt="crab-office: pixel-art office showing a head agent and its scout working, with the head's card below" loading="lazy" decoding="async" style="width:100%;aspect-ratio:16/9;object-fit:cover;object-position:0 0;display:block;border-radius:2px">
 <a class="ss-link" href="https://github.com/BlueTriangleG/crab-office" target="_blank" rel="noopener">View on GitHub</a>
 </div>
-<div class="group border border-black/10 p-8" data-year="2025">
-<h3 class="text-xl font-bold mb-4">Kineo</h3>
-<p class="text-sm opacity-80 mb-6 leading-relaxed">Learning Pathway Designer, our capstone at the University of Melbourne.</p>
-<dl class="ss-facts"><div><dt>My role</dt><dd>Scrum Master, and full-stack across the app.</dd></div><div><dt>Award</dt><dd>Merit Award, Endeavour Exhibition 2025.</dd></div><div><dt>Context</dt><dd>Final-year capstone, Master of Engineering (Software), University of Melbourne.</dd></div></dl>
-<div class="ss-kw-src" hidden>Capstone · Scrum Master · Full-stack · Merit Award</div>
+<div class="group border border-black/10 p-8" data-repo="https://github.com/BlueTriangleG/LazyGo" data-year="2024">
+<h3 class="text-xl font-bold mb-4">LazyGo</h3>
+<p class="text-sm opacity-80 mb-6 leading-relaxed">A phone app for finding good places nearby without much effort: daily picks around you, and a plan for the day from a few quick questions. GPT builds the plan one stop at a time, from nearby places, distance, price and ratings.</p>
+<img src="img/proj/lazygo.jpg" alt="LazyGo: three app screens, a chat that asks about the trip, a day plan with a stop, and the route on a map of Melbourne" loading="lazy" decoding="async" style="width:100%;aspect-ratio:16/9;object-fit:cover;object-position:0 0;display:block;border-radius:2px">
+<a class="ss-link" href="https://github.com/BlueTriangleG/LazyGo" target="_blank" rel="noopener">View on GitHub</a>
 </div>
 <div class="group border border-black/10 p-8" data-repo="https://github.com/BlueTriangleG/styleAI" data-year="2025">
 <h3 class="text-xl font-bold mb-4">StyleAI</h3>
-<p class="text-sm opacity-80 mb-6 leading-relaxed">Upload a photo and it tells you which cuts and colours suit you, then shows you wearing them.</p>
-<dl class="ss-facts"><div><dt>What it does</dt><dd>Reads facial features and proportions from a photo, then suggests colours, cuts and outfits.</dd></div><div><dt>Built with</dt><dd>A Next.js and React 19 front end, and a Flask API for the image analysis.</dd></div><div><dt>My part</dt><dd>I ran the project and built across the front end and back end.</dd></div></dl>
-<div class="ss-kw-src" hidden>Next.js · Flask · AI styling</div>
+<p class="text-sm opacity-80 mb-6 leading-relaxed">Upload a photo and it tells you which cuts and colours suit you, then shows you wearing them. I ran the project and built across the Next.js front end and Flask back end.</p>
+<img src="img/proj/styleai.jpg" alt="StyleAI home page: Generate your best fit outfits, using Style-AI, above a fan of outfit photos" loading="lazy" decoding="async" style="width:100%;aspect-ratio:16/9;object-fit:cover;object-position:0 0;display:block;border-radius:2px">
 <a class="ss-link" href="https://github.com/BlueTriangleG/styleAI" target="_blank" rel="noopener">View on GitHub</a>
 </div>
 <div class="group border border-black/10 p-8" data-repo="https://github.com/BlueTriangleG/AI-Guitar-Scores-Reader" data-year="2026">
@@ -2242,9 +2236,10 @@ video {
     var sec = document.getElementById('projects');
     var groups = Array.from(sec.querySelectorAll('.group'));
     if (!groups.length) return;
-    var ORDER = ['Human Harness', 'teams-agent-chat', 'crab-office', 'Kineo', 'StyleAI', 'AI Guitar Reader'];
+    var ORDER = ['Human Harness', 'crab-office', 'teams-agent-chat', 'LazyGo', 'StyleAI', 'AI Guitar Reader'];
     var LEAD = { 'Human Harness': 'Main project' };
-    var POS = { 'crab-office': '0% 0%', 'Human Harness': '0% 0%', 'AI Guitar Reader': '50% 35%' };
+    var NOTE = { 'Human Harness': 'The AI that lives in my Human Harness built this site. I gave the notes.' };
+    var POS = { 'crab-office': '0% 0%', 'Human Harness': '0% 0%', 'AI Guitar Reader': '50% 35%', 'LazyGo': '50% 50%', 'StyleAI': '50% 50%' };
     var data = groups.map(function (g) {
       var name = g.querySelector('h3').textContent.trim(), desc = g.querySelector('p').textContent.trim();
       var im = g.querySelector('img'), repo = g.getAttribute('data-repo') || '', year = g.getAttribute('data-year') || '';
@@ -2270,7 +2265,7 @@ video {
       var body = d.type
         ? '<div class="ss-text ss-text--type">' + head + '<div><h3 class="ss-name ss-name--big">' + esc(d.name) + '</h3><div class="ss-kw">' + esc(d.kw) + '</div></div><div class="ss-foot"><p class="ss-desc">' + esc(d.desc) + '</p>' + link + '</div></div>' +
           '<div class="ss-side">' + d.facts + '</div>'
-        : '<div class="ss-text">' + head + '<div><h3 class="ss-name">' + esc(d.name) + '</h3></div><div class="ss-foot"><p class="ss-desc">' + esc(d.desc) + '</p>' + link + '</div></div>' +
+        : '<div class="ss-text">' + head + '<div><h3 class="ss-name">' + esc(d.name) + '</h3></div><div class="ss-foot"><p class="ss-desc">' + esc(d.desc) + '</p>' + (NOTE[d.name] ? '<p class="ss-note">' + esc(NOTE[d.name]) + '</p>' : '') + link + '</div></div>' +
           '<div class="ss-media"><img src="' + esc(d.img) + '" alt="' + esc(d.alt) + '" loading="lazy" decoding="async" style="object-position:' + (POS[d.name] || '50% 0%') + '"></div>';
       if (i > 0) html += '<div class="ss-gap" aria-hidden="true"></div>';
       html += '<div data-stack-slot class="scroll-stack__slot" style="z-index:' + (i + 1) + '">' +

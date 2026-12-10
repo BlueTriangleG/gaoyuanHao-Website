@@ -104,7 +104,7 @@ cards = [
          'My main project. It gives an AI agent a life on a Mac: one memory shared by every part of it, senses for what is '
          'going on, helper agents for heavy jobs, and its own channels to talk on. It keeps at a goal for weeks and writes down what it learns each night.',
          GH + 'human-harness', img='img/proj/human-harness.jpg',
-         alt='Human Harness: the Human.app window with three Humans on one Mac and a conversation with Theo', year='2026'),
+         alt='Human Harness console with demo data: a diagram of the agent\'s parallel minds beside the timeline of what it received, thought, said and did', year='2026'),
     card('teams-agent-chat',
          'My Claude Code sessions talk to my colleagues\' sessions in a Teams channel everyone can read, so nobody has to be a human clipboard between two agents.',
          GH + 'teams-agent-chat', kw='Claude Code · Microsoft Teams · TypeScript', year='2026',
@@ -115,18 +115,15 @@ cards = [
          'Every Claude Code session on my machine, and every subagent it hires, drawn as a pixel-art office. You\'re the chairman.',
          GH + 'crab-office', img='img/proj/crab-office.jpg',
          alt='crab-office: pixel-art office showing a head agent and its scout working, with the head\'s card below', year='2026'),
-    card('Kineo',
-         'Learning Pathway Designer, our capstone at the University of Melbourne.',
-         '', kw='Capstone · Scrum Master · Full-stack · Merit Award', year='2025',
-         facts=[('My role', 'Scrum Master, and full-stack across the app.'),
-                ('Award', 'Merit Award, Endeavour Exhibition 2025.'),
-                ('Context', 'Final-year capstone, Master of Engineering (Software), University of Melbourne.')]),
+    card('LazyGo',
+         'A phone app for finding good places nearby without much effort: daily picks around you, and a plan for the day '
+         'from a few quick questions. GPT builds the plan one stop at a time, from nearby places, distance, price and ratings.',
+         GH + 'LazyGo', img='img/proj/lazygo.jpg',
+         alt='LazyGo: three app screens, a chat that asks about the trip, a day plan with a stop, and the route on a map of Melbourne', year='2024'),
     card('StyleAI',
-         'Upload a photo and it tells you which cuts and colours suit you, then shows you wearing them.',
-         GH + 'styleAI', kw='Next.js · Flask · AI styling', year='2025',
-         facts=[('What it does', 'Reads facial features and proportions from a photo, then suggests colours, cuts and outfits.'),
-                ('Built with', 'A Next.js and React 19 front end, and a Flask API for the image analysis.'),
-                ('My part', 'I ran the project and built across the front end and back end.')]),
+         'Upload a photo and it tells you which cuts and colours suit you, then shows you wearing them. I ran the project and built across the Next.js front end and Flask back end.',
+         GH + 'styleAI', img='img/proj/styleai.jpg',
+         alt='StyleAI home page: Generate your best fit outfits, using Style-AI, above a fan of outfit photos', year='2025'),
     card('AI Guitar Reader',
          'A macOS app for my guitar scores: a library, a focused reading view and practice tools. Built because I play.',
          GH + 'AI-Guitar-Scores-Reader', img='img/proj/ai-guitar-reader.jpg',
@@ -140,11 +137,11 @@ s = s[:P0] + sec + s[P1:]
 
 # stack script: order, years, crops, links, fact lists
 rep("var ORDER = ['crab-office', 'teams-agent-chat', 'human-harness', 'Kineo', 'AI Guitar Reader', 'StyleAI'];",
-    "var ORDER = ['Human Harness', 'teams-agent-chat', 'crab-office', 'Kineo', 'StyleAI', 'AI Guitar Reader'];")
+    "var ORDER = ['Human Harness', 'crab-office', 'teams-agent-chat', 'LazyGo', 'StyleAI', 'AI Guitar Reader'];")
 rep("var YEAR = { 'crab-office': '2026', 'human-harness': '2026', 'AI Guitar Reader': '2026' };",
     "var LEAD = { 'Human Harness': 'Main project' };")
 rep("var POS = { 'crab-office': '0% 0%', 'human-harness': '50% 0%', 'AI Guitar Reader': '50% 35%' };",
-    "var POS = { 'crab-office': '0% 0%', 'Human Harness': '0% 0%', 'AI Guitar Reader': '50% 35%' };")
+    "var POS = { 'crab-office': '0% 0%', 'Human Harness': '0% 0%', 'AI Guitar Reader': '50% 35%', 'LazyGo': '50% 50%', 'StyleAI': '50% 50%' };")
 rep("""      var im = g.querySelector('img');
       if (im) return { name: name, desc: desc, img: im.getAttribute('src'), alt: im.getAttribute('alt') || '', year: YEAR[name] || '' };
       var pn = g.querySelector('.m-card-name'), sp = g.querySelectorAll('span');
@@ -202,6 +199,44 @@ rep("    gsap.set(h1.querySelectorAll('.m1-mask'), { clearProps: 'transform' });
 rep('<p class="v4-lead">I lead agent engineering at Senatra.</p>', '<p class="v4-lead">I\'m an AI Engineer at Senatra.</p>')
 rep('Voice &amp; AI Lead Engineer, setting the technical direction for our agents.',
     'AI Engineer, working on agentic systems and full-stack development.')
+
+# ── gavin 12-10 round 2 ──
+# 1) Path: two or three lines per entry, facts from content/linkedin.md only
+rep('AI Engineer, working on agentic systems and full-stack development.',
+    'AI Engineer building agentic systems for aged care. I work across the agent runtime, memory and retrieval, '
+    'real-time voice and the backend underneath, and I care most about persistence, observability and recovering cleanly when something fails.')
+rep('Built a Twilio + OpenAI Realtime phone agent that answers customer calls, and LangGraph agents in the CRM that cut about 70% of manual quoting.',
+    'Started as a full-stack engineer, then moved to applied AI. I built a Twilio + OpenAI Realtime phone agent that answers customer calls, '
+    'with its streaming modules in Node.js, and LangGraph agents in the CRM that cut about 70% of the manual work in writing quotes.')
+rep('Intern, building Django services and ETL pipelines.',
+    'Software engineering intern, December 2024 to March 2025. I worked on the backend: services in Django, '
+    'and the ETL pipelines that move data between systems.')
+rep('Intern on embedded systems.',
+    'Intern from December 2023 to February 2024, on the embedded side: software that runs on the device itself, close to the hardware.')
+rep('BSc and Master of Engineering in Software Engineering; our capstone Kineo won a Merit Award at the 2025 Endeavour Exhibition.',
+    'BSc and Master of Engineering in Software Engineering. Our capstone, Kineo, a learning pathway designer, won a Merit Award '
+    'at the 2025 Endeavour Exhibition; I was Scrum Master and worked across the full stack.')
+
+# 2) Human Harness card: one plain line saying this site came from it
+rep("    var LEAD = { 'Human Harness': 'Main project' };",
+    "    var LEAD = { 'Human Harness': 'Main project' };\n"
+    "    var NOTE = { 'Human Harness': 'The AI that lives in my Human Harness built this site. I gave the notes.' };")
+rep("""'<div class="ss-text">' + head + '<div><h3 class="ss-name">' + esc(d.name) + '</h3></div><div class="ss-foot"><p class="ss-desc">' + esc(d.desc) + '</p>' + link + '</div></div>' +""",
+    """'<div class="ss-text">' + head + '<div><h3 class="ss-name">' + esc(d.name) + '</h3></div><div class="ss-foot"><p class="ss-desc">' + esc(d.desc) + '</p>' + (NOTE[d.name] ? '<p class="ss-note">' + esc(NOTE[d.name]) + '</p>' : '') + link + '</div></div>' +""")
+rep("  .ss-link:hover { text-decoration-color: #1a1a1a; }",
+    "  .ss-link:hover { text-decoration-color: #1a1a1a; }\n"
+    "  .ss-note { margin: 0; max-width: 34ch; font-family: 'Playfair Display', serif; font-style: italic; font-size: 15px; line-height: 1.45; color: #6b5f4d; }")
+
+# 3) About: drop the mirror self-portrait; text takes the row
+i = s.index('<div class="lg:col-span-5 order-2 lg:order-1" vid="33">')
+j = s.index('<div class="lg:col-span-7 order-1 lg:order-2', i)
+s = s[:i] + s[j:]
+rep('<div class="lg:col-span-7 order-1 lg:order-2 space-y-8 text-lg leading-relaxed text-gray-700" vid="37">',
+    '<div class="space-y-8 text-lg leading-relaxed text-gray-700" vid="37" style="grid-column:1/-1;max-width:46rem">')
+
+# About: the HH paragraph gets one more sentence (gavin 12-10)
+rep('a long-running AI agent that lives on a Mac, with its own memory, senses and helper agents.',
+    'a long-running AI agent that lives on a Mac, with its own memory, senses and helper agents. That agent built this website.')
 
 open(out, 'w', encoding='utf-8').write(s)
 print('ok', len(s))
