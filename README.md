@@ -1,23 +1,9 @@
-## Introduction
+# gaoyuanhao.com
 
-This is Gaoyuan Hao's personal website page. The purpose of this website is
+Personal site of Gavin Hao. Static HTML on GitHub Pages (`CNAME` → gaoyuanhao.com).
 
-1. Using as a resume to let others know who i am and what i good at.
-2. Using as a blog to write blogs. People can view my latest opnion and products in this website.
-3. Using as a galary to show my paintings, Photographies, or product images.
-
-# Personal intro
-
-The main page of the website. It will give a brief introduction of myself. Include my target, strength, hobbies.. Also people can find my connection ways here.
-
-# Hire me
-
-This page is act as my resume, including my working experience, projects, skills.
-
-# my blogs
-
-This page is the pages i posted postes. It will include my latest thought, products, experiences..
-
-# Aartwork Galary
-
-This page is used to illustrae all the artwork i created. Using for people to have a look.
+- `index.html` is generated from the approved visual draft by `tools/build_from_a27.py`
+  (content, links, meta and asset paths only; the opening and the closing night sky are untouched).
+- `img/`, `sky-data.js`, favicons and `og.jpg` are the only assets it loads locally.
+- Star data: Yale Bright Star Catalogue. Milky Way: NASA/Goddard Space Flight Center Scientific Visualization Studio; Gaia DR2: ESA/Gaia/DPAC.
+- The old site is kept on branch `backup-old-site-20261210` and tag `pre-a27-2026-12-10`.
