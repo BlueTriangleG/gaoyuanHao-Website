@@ -204,10 +204,10 @@ rep('Voice &amp; AI Lead Engineer, setting the technical direction for our agent
 # 1) Path: two or three lines per entry, facts from content/linkedin.md only
 rep('AI Engineer, working on agentic systems and full-stack development.',
     'AI Engineer building agentic systems for aged care. I work across the agent runtime, memory and retrieval, '
-    'real-time voice and the backend underneath, and I care most about persistence, observability and recovering cleanly when something fails.')
+    'real-time voice and the backend underneath.')
 rep('Built a Twilio + OpenAI Realtime phone agent that answers customer calls, and LangGraph agents in the CRM that cut about 70% of manual quoting.',
-    'Started as a full-stack engineer, then moved to applied AI. I built a Twilio + OpenAI Realtime phone agent that answers customer calls, '
-    'with its streaming modules in Node.js, and LangGraph agents in the CRM that cut about 70% of the manual work in writing quotes.')
+    'Started full-stack, then moved to applied AI: a Twilio + OpenAI Realtime phone agent that answers customer calls, '
+    'and LangGraph agents in the CRM that cut about 70% of manual quoting.')
 rep('Intern, building Django services and ETL pipelines.',
     'Software engineering intern, December 2024 to March 2025. I worked on the backend: services in Django, '
     'and the ETL pipelines that move data between systems.')
