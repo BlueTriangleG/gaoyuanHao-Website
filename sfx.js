@@ -1,0 +1,251 @@
+/* gaoyuanhao.com 声音层（feat-sfx）
+ * 只加声音，不碰画面逻辑：右上角小喇叭开关，默认静音，点开才下载音频。
+ * 音频：audio/ambient.m4a（氛围底乐循环）、audio/open.m4a（开场 riser + shimmer）。
+ * 章节 tick / hover / click / 开启提示音由 WebAudio 现场合成，没有文件。出处见 CREDITS.md。 */
+(function () {
+  'use strict';
+  var KEY = 'gh-sfx';
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  var html = document.documentElement;
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var canHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  var ctx = null, master = null, ambBuf = null, openBuf = null, ambSrc = null, ambGain = null;
+  var wantOn = false;      // 用户想要声音（存在 localStorage）
+  var running = false;     // 声音真的在播
+  var loading = null;
+  var openingStarted = 0;  // 开场开始的时刻（performance.now）
+  var lastTick = 0, lastHover = 0;
+
+  function store(v) { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) {} }
+  function stored() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
+
+  /* ---------- 按钮 ---------- */
+  var css = document.createElement('style');
+  css.textContent =
+    '.sfx-btn{position:fixed;z-index:70;width:34px;height:34px;padding:0;border:0;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;' +
+    'top:28px;left:0;opacity:0;pointer-events:none;' +
+    'background:var(--nb,rgba(250,249,246,.84));color:var(--nf,#1a1a1a);' +
+    '-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);' +
+    'box-shadow:0 0 0 1px var(--nr,rgba(0,0,0,.07)),0 6px 18px -10px rgba(0,0,0,.3);' +
+    'transition:background .35s,color .35s,box-shadow .35s,opacity .6s;-webkit-tap-highlight-color:transparent}' +
+    '.sfx-btn.nav-dark{--nb:rgba(11,13,23,.66);--nf:#fff;--nr:rgba(255,255,255,.14)}' +
+    '.sfx-btn.sfx-ready{opacity:1;pointer-events:auto}' +
+    'html.menu-open .sfx-btn,html.v4-opening .sfx-btn{opacity:0;pointer-events:none}' +
+    'html.v4-open-a.v4-onphoto .sfx-btn{background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:#FAF3E6!important}' +
+    '.sfx-btn:focus-visible{outline:1.5px solid currentColor;outline-offset:3px}' +
+    '.sfx-btn svg{width:16px;height:16px;display:block;overflow:visible}' +
+    '.sfx-btn .w{transition:opacity .25s,transform .25s;transform-origin:8px 8px}' +
+    '.sfx-btn:not(.on) .w{opacity:0;transform:scale(.6)}' +
+    '.sfx-btn .x{transition:opacity .25s}' +
+    '.sfx-btn.on .x{opacity:0}';
+  document.head.appendChild(css);
+
+  var btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'sfx-btn';
+  btn.setAttribute('aria-pressed', 'false'); btn.setAttribute('aria-label', 'Sound off. Turn sound on');
+  btn.innerHTML =
+    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M2.2 6.2h2.3L8 3.2v9.6l-3.5-3H2.2z" fill="currentColor" stroke="none"/>' +
+    '<path class="w" d="M10.4 5.6a3.3 3.3 0 0 1 0 4.8M12.3 3.8a5.9 5.9 0 0 1 0 8.4"/>' +
+    '<path class="x" d="M10.6 6.2l3.4 3.6M14 6.2l-3.4 3.6"/></svg>';
+  document.body.appendChild(btn);
+
+  function place() {
+    var nav = document.querySelector('body > nav.fixed'), mb = document.querySelector('.m-menu-btn');
+    var ref = (mb && getComputedStyle(mb).display !== 'none') ? mb : nav;
+    if (!ref) return;
+    var r = ref.getBoundingClientRect(); if (!r.width) return;
+    btn.style.left = Math.round(r.left - 34 - (ref === mb ? 8 : 10)) + 'px';
+    btn.style.top = Math.round(r.top + (r.height - 34) / 2) + 'px';
+    var dark = nav && nav.classList.contains('nav-dark');
+    btn.classList.toggle('nav-dark', !!dark);
+  }
+  place(); addEventListener('resize', place); addEventListener('load', place);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+  var navEl = document.querySelector('body > nav.fixed');
+  if (navEl) new MutationObserver(place).observe(navEl, { attributes: true, attributeFilter: ['class'] });
+  setTimeout(place, 600); setTimeout(place, 2400);
+  // 开场结束前不露出喇叭（开场一帧不动）
+  function revealWhenReady() {
+    if (html.classList.contains('v4-opening')) return false;
+    place(); btn.classList.add('sfx-ready'); return true;
+  }
+  if (!revealWhenReady()) {
+    var iv = setInterval(function () { if (revealWhenReady()) clearInterval(iv); }, 300);
+  }
+
+  function paint() {
+    btn.classList.toggle('on', running);
+    btn.setAttribute('aria-pressed', String(running));
+    btn.setAttribute('aria-label', running ? 'Sound on. Turn sound off' : 'Sound off. Turn sound on');
+  }
+
+  /* ---------- 加载（点开才下载） ---------- */
+  function getCtx() {
+    if (!ctx) {
+      ctx = new AC();
+      master = ctx.createGain(); master.gain.value = 1; master.connect(ctx.destination);
+    }
+    return ctx;
+  }
+  function fetchBuf(url) {
+    return fetch(url).then(function (r) { if (!r.ok) throw new Error(url + ' ' + r.status); return r.arrayBuffer(); })
+      .then(function (ab) { return new Promise(function (ok, no) { var p = ctx.decodeAudioData(ab, ok, no); if (p && p.catch) p.catch(no); }); });
+  }
+  function load() {
+    if (loading) return loading;
+    getCtx();
+    loading = Promise.all([
+      fetchBuf('audio/ambient.m4a').then(function (b) { ambBuf = b; }),
+      fetchBuf('audio/open.m4a').then(function (b) { openBuf = b; })
+    ]).catch(function (e) { loading = null; console.warn('[sfx] load failed', e); throw e; });
+    return loading;
+  }
+
+  /* ---------- 播放 ---------- */
+  function startAmbient() {
+    if (!ambBuf || ambSrc) return;
+    ambGain = ctx.createGain(); ambGain.connect(master);
+    ambSrc = ctx.createBufferSource(); ambSrc.buffer = ambBuf; ambSrc.loop = true; ambSrc.connect(ambGain);
+    ambSrc.start(0);
+    ambGain.gain.setValueAtTime(0, ctx.currentTime);
+    ambGain.gain.linearRampToValueAtTime(0.8, ctx.currentTime + 2.5);
+  }
+  function stopAmbient() {
+    if (!ambSrc) return;
+    var s = ambSrc, g = ambGain; ambSrc = null; ambGain = null;
+    var t = ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 0.5);
+    setTimeout(function () { try { s.stop(); } catch (e) {} g.disconnect(); }, 650);
+  }
+  function playOpening(offsetSec) {
+    if (!running || !openBuf) return;
+    var o = Math.max(0, offsetSec || 0); if (o > 3.2) return;
+    var s = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = 0.5;
+    s.buffer = openBuf; s.connect(g); g.connect(master); s.start(0, o);
+  }
+
+  function env(g, t, peak, att, dec) {
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(peak, t + att);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + att + dec);
+  }
+  var noiseBuf = null;
+  function noise() {
+    if (noiseBuf) return noiseBuf;
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate);
+    var d = noiseBuf.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    return noiseBuf;
+  }
+  function sfx(kind) {
+    if (!running || !ctx || ctx.state !== 'running') return;
+    var t = ctx.currentTime + 0.01, g = ctx.createGain(); g.connect(master);
+    if (kind === 'tick') {          // 章节：极轻的一小段上扬气声
+      var s = ctx.createBufferSource(); s.buffer = noise();
+      var f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.1;
+      f.frequency.setValueAtTime(700, t); f.frequency.exponentialRampToValueAtTime(2400, t + 0.3);
+      s.connect(f); f.connect(g); env(g, t, 0.05, 0.07, 0.26); s.start(t, Math.random() * 0.1, 0.4);
+    } else if (kind === 'click') {  // 点击：短促柔和的一下
+      var o = ctx.createOscillator(); o.type = 'sine';
+      o.frequency.setValueAtTime(1500, t); o.frequency.exponentialRampToValueAtTime(800, t + 0.05);
+      o.connect(g); env(g, t, 0.07, 0.003, 0.07); o.start(t); o.stop(t + 0.12);
+    } else if (kind === 'hover') {  // hover：更轻更高
+      var h = ctx.createOscillator(); h.type = 'sine'; h.frequency.value = 2300;
+      h.connect(g); env(g, t, 0.022, 0.004, 0.05); h.start(t); h.stop(t + 0.09);
+    } else if (kind === 'on') {     // 刚打开：两个音的小提示
+      [[660, 0], [990, 0.09]].forEach(function (p) {
+        var q = ctx.createOscillator(), qg = ctx.createGain(); q.type = 'sine'; q.frequency.value = p[0];
+        q.connect(qg); qg.connect(master); env(qg, t + p[1], 0.05, 0.01, 0.4); q.start(t + p[1]); q.stop(t + p[1] + 0.5);
+      });
+    }
+  }
+
+  /* ---------- 开关 ---------- */
+  function turnOn(fromUser) {
+    wantOn = true; store(true);
+    getCtx();
+    var rs = ctx.state === 'running' ? Promise.resolve() : ctx.resume();
+    return Promise.all([rs, load()]).then(function () {
+      if (!wantOn) return;
+      if (ctx.state !== 'running') return;   // 没有用户手势：等下一次手势
+      running = true; paint(); startAmbient();
+      if (fromUser) sfx('on');
+      // 开场进行中就开的：把 riser/shimmer 对准炸开那一下
+      if (openingStarted) playOpening((performance.now() - openingStarted) / 1000);
+    }).catch(function () { running = false; paint(); });
+  }
+  function turnOff() {
+    wantOn = false; store(false); running = false; paint(); stopAmbient();
+  }
+  btn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (running) turnOff(); else turnOn(true);
+  });
+
+  /* 已开过的访客：回来就接着开。浏览器不让自动播，第一次手势时补上 */
+  if (stored()) {
+    wantOn = true; getCtx(); load().catch(function () {});
+    ctx.resume().then(function () { if (ctx.state === 'running') turnOn(false); }).catch(function () {});
+    var unlock = function () {
+      removeEventListener('pointerdown', unlock, true); removeEventListener('keydown', unlock, true); removeEventListener('touchend', unlock, true);
+      if (wantOn && !running) turnOn(false);
+    };
+    addEventListener('pointerdown', unlock, true); addEventListener('keydown', unlock, true); addEventListener('touchend', unlock, true);
+  }
+
+  /* ---------- 开场：星星炸开 ----------
+   * 开场 JS 在 html 上加 v4-opening-run 的那一刻开始计时；open.m4a 里 shimmer 对准开场时间线的 3.28 秒（OPEN_P 3.2 + 0.08）。 */
+  (function watchOpening() {
+    var seen = false, mo;
+    function check() {
+      if (!seen && html.classList.contains('v4-opening-run')) {
+        seen = true; openingStarted = performance.now();
+        window.__sfxOpenAt = openingStarted;
+        if (running) playOpening(0);
+        setTimeout(function () { openingStarted = 0; }, 3500);
+        if (mo) mo.disconnect();
+      }
+    }
+    mo = new MutationObserver(check); mo.observe(html, { attributes: true, attributeFilter: ['class'] }); check();
+  })();
+
+  /* ---------- 章节切换 ---------- */
+  if (!reduce && 'IntersectionObserver' in window) {
+    var cur = null;
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting || e.target === cur) return;
+        var first = cur === null; cur = e.target;
+        var now = performance.now();
+        if (first || html.classList.contains('v4-opening') || now - lastTick < 700) return;
+        lastTick = now; sfx('tick');
+      });
+    }, { rootMargin: '-45% 0px -45% 0px', threshold: 0 });
+    Array.prototype.forEach.call(document.querySelectorAll('section, footer'), function (s) { io.observe(s); });
+  }
+
+  /* ---------- hover / click ---------- */
+  var HOVER = 'body > nav.fixed a, .m-menu a, .v4-btn, .group.border, .v4-ph, .scroll-stack-card, .v4-fan-card, .ss-link';
+  var CLICK = 'a[href], button:not(.sfx-btn), .group.border, .scroll-stack-card, .v4-ph, .v4-fan-card';
+  if (canHover) {
+    var lastEl = null;
+    document.addEventListener('pointerover', function (e) {
+      var el = e.target.closest && e.target.closest(HOVER);
+      if (!el || el === lastEl) { if (!el) lastEl = null; return; }
+      lastEl = el;
+      var now = performance.now(); if (now - lastHover < 120) return; lastHover = now;
+      sfx('hover');
+    }, true);
+  }
+  document.addEventListener('pointerdown', function (e) {
+    if (e.target.closest && e.target.closest('.sfx-btn')) return;
+    if (e.target.closest && e.target.closest(CLICK)) sfx('click');
+  }, true);
+
+  /* 标签页切走就静音，回来接着播 */
+  document.addEventListener('visibilitychange', function () {
+    if (!ctx) return;
+    if (document.hidden) ctx.suspend(); else if (wantOn) ctx.resume();
+  });
+})();
