@@ -37,6 +37,7 @@
     try { ctx.resume(); } catch (e) {}
     try { var sb = ctx.createBuffer(1, 1, 22050), ss = ctx.createBufferSource(); ss.buffer = sb; ss.connect(ctx.destination); ss.start(0); } catch (e) {}
     keepAlive();
+    if (wantOn) ambPlay();
   }
 
   function store(v) { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) {} }
@@ -126,20 +127,15 @@
   }
 
   /* ---------- 播放 ---------- */
-  function startAmbient() {
-    if (!ambBuf || ambSrc) return;
-    ambGain = ctx.createGain(); ambGain.connect(master);
-    ambSrc = ctx.createBufferSource(); ambSrc.buffer = ambBuf; ambSrc.loop = true; ambSrc.connect(ambGain);
-    ambSrc.start(0);
-    ambGain.gain.setValueAtTime(0, ctx.currentTime);
-    ambGain.gain.linearRampToValueAtTime(1, ctx.currentTime + 2.5);
+  // 底乐用 <audio> 播：iOS 上 HTMLMediaElement 最稳，play() 要在手势里同步调（unlockNow 里）
+  var ambEl = null;
+  function ambPlay() {
+    if (!ambEl) { ambEl = new Audio('audio/ambient.m4a'); ambEl.loop = true; ambEl.setAttribute('playsinline', ''); ambEl.preload = 'auto'; ambEl.volume = 0.85; }
+    var p = ambEl.play(); if (p && p.catch) p.catch(function () {});
   }
-  function stopAmbient() {
-    if (!ambSrc) return;
-    var s = ambSrc, g = ambGain; ambSrc = null; ambGain = null;
-    var t = ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 0.5);
-    setTimeout(function () { try { s.stop(); } catch (e) {} g.disconnect(); }, 650);
-  }
+  function startAmbient() { ambPlay(); ambSrc = ambEl; }
+  function stopAmbient() { if (ambEl) ambEl.pause(); ambSrc = null; }
+
   function playOpening(offsetSec) {
     if (!running || !openBuf) return;
     var o = Math.max(0, offsetSec || 0); if (o > 3.2) return;
@@ -290,7 +286,7 @@
     setInterval(function () {
       dd.textContent = 'want=' + wantOn + ' running=' + running + '\nctx=' + (ctx ? ctx.state + ' t=' + ctx.currentTime.toFixed(1) + ' sr=' + ctx.sampleRate : 'none') +
         '\namb=' + !!ambBuf + ' open=' + !!openBuf + ' ambSrc=' + !!ambSrc +
-        '\nsession=' + (navigator.audioSession ? navigator.audioSession.type : 'n/a') + ' keep=' + (keep ? (keep.paused ? 'paused' : 'playing') : 'none') +
+        '\nsession=' + (navigator.audioSession ? navigator.audioSession.type : 'n/a') + ' keep=' + (keep ? (keep.paused ? 'paused' : 'playing') : 'none') + ' ambEl=' + (ambEl ? (ambEl.paused ? 'paused' : 'playing t=' + ambEl.currentTime.toFixed(1)) : 'none') +
         '\nev=' + evs.join('');
     }, 400);
   }
