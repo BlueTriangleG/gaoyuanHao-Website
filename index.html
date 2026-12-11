@@ -1286,6 +1286,8 @@ video {
     width: 88vw; margin: 0 0 72px calc(50% - 44vw); white-space: nowrap; font-size: calc(88vw / var(--lead-r, 14.8)); }
   #about > .max-w-5xl > .grid { margin-top: 0; }
   @media (min-width: 641px) { #about h2 { margin-left: calc(50% - 44vw) !important; } }
+  /* 桌面宽度（lg 以上）：About 首句在 88vw 的框里居中，对齐页面中线；手机不动 */
+  @media (min-width: 1024px) { #about .v4-lead { text-align: center; } }
 
   /* Path：桌面 = 左栏钉住一个巨大年份，滚到哪段换成哪年（按位上下翻）；手机 = 每段自己带大年份 */
   #path > .v4-path { max-width: none !important; width: 100%; }

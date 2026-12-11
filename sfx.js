@@ -1,7 +1,7 @@
 /* gaoyuanhao.com 声音层
  * 只加声音，不碰画面逻辑：右上角小喇叭开关，默认静音，点开才下载音频。
  * 音频：audio/ambient.m4a（氛围底乐循环）、audio/open.m4a（开场 riser + shimmer）。
- * 章节 tick / hover / click / 开启提示音由 WebAudio 现场合成，没有文件。出处见 CREDITS.md。 */
+ * hover / click / 开启提示音由 WebAudio 现场合成（滑动时不出声），没有文件。出处见 CREDITS.md。 */
 (function () {
   'use strict';
   var KEY = 'gh-sfx';
@@ -16,7 +16,7 @@
   var running = false;     // 声音真的在播
   var loading = null;
   var openingStarted = 0;  // 开场开始的时刻（performance.now）
-  var lastTick = 0, lastHover = 0;
+  var lastHover = 0;
   var keep = null;         // iOS：循环播放的无声 <audio>，让 Web Audio 不被静音键吞掉
 
   // iOS：Web Audio 默认是 ambient 类别，静音键一开就没声。iOS 17+ 用 audioSession，旧版靠播一个无声 <audio> 把类别抬到 playback。
@@ -178,12 +178,7 @@
   function sfx(kind) {
     if (!running || !ctx || ctx.state !== 'running') return;
     var t = ctx.currentTime + 0.01, g = ctx.createGain(); g.connect(master);
-    if (kind === 'tick') {          // 章节：极轻的一小段上扬气声
-      var s = ctx.createBufferSource(); s.buffer = noise();
-      var f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.1;
-      f.frequency.setValueAtTime(700, t); f.frequency.exponentialRampToValueAtTime(2400, t + 0.3);
-      s.connect(f); f.connect(g); env(g, t, 0.11, 0.07, 0.26); s.start(t, Math.random() * 0.1, 0.4);
-    } else if (kind === 'click') {  // 点击：短促柔和的一下
+    if (kind === 'click') {  // 点击：短促柔和的一下
       var o = ctx.createOscillator(); o.type = 'sine';
       o.frequency.setValueAtTime(1500, t); o.frequency.exponentialRampToValueAtTime(800, t + 0.05);
       o.connect(g); env(g, t, 0.14, 0.003, 0.07); o.start(t); o.stop(t + 0.12);
@@ -257,31 +252,20 @@
     mo = new MutationObserver(check); mo.observe(html, { attributes: true, attributeFilter: ['class'] }); check();
   })();
 
-  /* ---------- 章节切换 ---------- */
-  if (!reduce && 'IntersectionObserver' in window) {
-    var cur = null;
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        if (!e.isIntersecting || e.target === cur) return;
-        var first = cur === null; cur = e.target;
-        var now = performance.now();
-        if (first || html.classList.contains('v4-opening') || now - lastTick < 700) return;
-        lastTick = now; sfx('tick');
-      });
-    }, { rootMargin: '-45% 0px -45% 0px', threshold: 0 });
-    Array.prototype.forEach.call(document.querySelectorAll('section, footer'), function (s) { io.observe(s); });
-  }
+  /* 章节切换的 tick（带通噪声扫频，听起来是「沙沙声」）已去掉：滑动时不出任何声音（gavin 12-11）。 */
 
   /* ---------- hover / click ---------- */
   var HOVER = 'body > nav.fixed a, .m-menu a, .v4-btn, .group.border, .v4-ph, .scroll-stack-card, .v4-fan-card, .ss-link';
   var CLICK = 'a[href], button:not(.sfx-btn), .group.border, .scroll-stack-card, .v4-ph, .v4-fan-card';
+  var lastScroll = 0;
+  addEventListener('scroll', function () { lastScroll = performance.now(); }, { passive: true, capture: true });
   if (canHover) {
     var lastEl = null;
     document.addEventListener('pointerover', function (e) {
       var el = e.target.closest && e.target.closest(HOVER);
       if (!el || el === lastEl) { if (!el) lastEl = null; return; }
       lastEl = el;
-      var now = performance.now(); if (now - lastHover < 120) return; lastHover = now;
+      var now = performance.now(); if (now - lastScroll < 400 || now - lastHover < 120) return; lastHover = now;
       sfx('hover');
     }, true);
   }
