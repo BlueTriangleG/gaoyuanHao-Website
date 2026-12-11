@@ -1569,7 +1569,7 @@ video {
   /* a15 */
   html.v4-opening .v4-open-sky, html.v4-opening .v4-open-trees, html.v4-opening .v4-open-stand, html.v4-opening .v4-open-treeS,
   html.v4-opening #v4-open canvas { will-change: transform; }
-  .v4-frame-img { will-change: transform; }   /* 首屏照片常驻合成层：开场结束时不拆（拆层要整张重栅格，会卡一下） */
+  @media (min-width: 641px) { .v4-frame-img { will-change: transform; } }   /* 首屏照片常驻合成层：开场结束时不拆（拆层要整张重栅格，会卡一下）。12-11 只给电脑：手机上这张图带遮罩又放大到 122%，iPhone 偶尔整层丢掉变黑（gavin 两张截图），猜是合成层太大 */
   /* 冷启动预热：ready 之后、开场之前，首屏照片 / 夜空层真画几帧（上传 GPU、栅格化）。首屏 section 在开屏层上面，所以用 opacity:.01 而不是遮 */
   html.v4-prewarm section.v4-hero { visibility: visible !important; opacity: .01; }   /* 首屏 section 的 z-index(95) 比开屏层(90) 高，所以不能靠黑底遮：用 1% 不透明度（opacity:0 的层不会被栅格） */
   html.v4-prewarm .v4-frame { clip-path: none !important; }
