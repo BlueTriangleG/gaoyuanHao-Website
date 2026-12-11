@@ -204,7 +204,7 @@
   /* 默认开：没选过或选过「开」都算开。浏览器不让无手势自动播，所以第一次手势（点、触摸结束、按键，滚动不算）才真正启动；
    * 启动失败（iOS 要 touchend/click 才算）就留着监听，等下一次手势。点喇叭本身不算启动，点它就是关。 */
   var pref = stored();
-  wantOn = pref !== '0'; paint();
+  wantOn = pref === '1'; paint();   // 默认关（gavin 12-11：开不了自动声就默认关），点喇叭才开；开过的回访者记着
   if (pref === '1') {      // 明确开过的回访者：先预载，能自动播的浏览器（Chrome 有互动记录）直接起
     getCtx(); load().catch(function () {});
     ctx.resume().then(function () { if (ctx.state === 'running' && wantOn) turnOn(false); }).catch(function () {});
