@@ -16,7 +16,6 @@ Audio is loaded only after a visitor turns the speaker on (top right).
 | `audio/open.m4a` (star flickers) | "Glass Ting.wav" https://freesound.org/s/170237/ | LuttoAudio |
 | `audio/open.m4a` (star flickers) | "Triangle_Open_04" https://freesound.org/s/349504/ | cabled_mess |
 | `audio/open.m4a` (particles spreading) | "Little Whoosh 2" https://freesound.org/s/423799/ | ch_ase |
-| `audio/open.m4a` (settling) | "Wind chimes 1" https://freesound.org/s/437337/ | giddster |
 
 `audio/open.m4a` is a mix of these layers on the opening timeline.
 
