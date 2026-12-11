@@ -1,4 +1,4 @@
-/* gaoyuanhao.com 声音层（feat-sfx）
+/* gaoyuanhao.com 声音层
  * 只加声音，不碰画面逻辑：右上角小喇叭开关，默认静音，点开才下载音频。
  * 音频：audio/ambient.m4a（氛围底乐循环）、audio/open.m4a（开场 riser + shimmer）。
  * 章节 tick / hover / click / 开启提示音由 WebAudio 现场合成，没有文件。出处见 CREDITS.md。 */
@@ -128,19 +128,39 @@
 
   /* ---------- 播放 ---------- */
   // 底乐用 <audio> 播：iOS 上 HTMLMediaElement 最稳，play() 要在手势里同步调（unlockNow 里）
-  var ambEl = null;
+  var ambEl = null, AMB_VOL = 0.85;
   function ambPlay() {
-    if (!ambEl) { ambEl = new Audio('audio/ambient.m4a'); ambEl.loop = true; ambEl.setAttribute('playsinline', ''); ambEl.preload = 'auto'; ambEl.volume = 0.85; }
+    if (!ambEl) { ambEl = new Audio('audio/ambient.m4a'); ambEl.loop = true; ambEl.setAttribute('playsinline', ''); ambEl.preload = 'auto'; ambEl.volume = AMB_VOL; }
     var p = ambEl.play(); if (p && p.catch) p.catch(function () {});
   }
   function startAmbient() { ambPlay(); ambSrc = ambEl; }
   function stopAmbient() { if (ambEl) ambEl.pause(); ambSrc = null; }
 
+  /* 开场时底乐提前压低（炸开前吸一口气）：开场时间线（页面秒）2.95→3.22 压到 -6dB，保持到 4.80，再 0.8 秒放回。
+   * 只在开场跑这一次；用 <audio>.volume 渐变（iOS 的 <audio> 音量改不了，那里只是没有这个压低，其余照常）。 */
+  var duckF = 1, duckT = null;
+  function duckAt(p) {   // p = 开场页面秒；返回振幅系数，dB 线性
+    var db = 0;
+    if (p >= 2.95 && p < 3.22) db = -6 * (p - 2.95) / 0.27;
+    else if (p >= 3.22 && p < 4.80) db = -6;
+    else if (p >= 4.80 && p < 5.60) db = -6 * (1 - (p - 4.80) / 0.80);
+    return Math.pow(10, db / 20);
+  }
+  function runDuck(offsetSec) {
+    if (duckT) clearInterval(duckT);
+    var t0 = performance.now() - (offsetSec || 0) * 1000;
+    duckT = setInterval(function () {
+      var p = (performance.now() - t0) / 1000; duckF = duckAt(p);
+      if (ambEl) { try { ambEl.volume = AMB_VOL * duckF; } catch (e) {} }
+      if (p > 5.7) { clearInterval(duckT); duckT = null; duckF = 1; if (ambEl) { try { ambEl.volume = AMB_VOL; } catch (e) {} } }
+    }, 40);
+  }
   function playOpening(offsetSec) {
     if (!running || !openBuf) return;
     var o = Math.max(0, offsetSec || 0); if (o > 3.2) return;
-    var s = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = 0.7;
+    var s = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = AMB_VOL;   // 和底乐同一档（成片里两者 1:1）
     s.buffer = openBuf; s.connect(g); g.connect(master); s.start(0, o);
+    runDuck(o);
   }
 
   function env(g, t, peak, att, dec) {
@@ -287,7 +307,7 @@
       dd.textContent = 'want=' + wantOn + ' running=' + running + '\nctx=' + (ctx ? ctx.state + ' t=' + ctx.currentTime.toFixed(1) + ' sr=' + ctx.sampleRate : 'none') +
         '\namb=' + !!ambBuf + ' open=' + !!openBuf + ' ambSrc=' + !!ambSrc +
         '\nsession=' + (navigator.audioSession ? navigator.audioSession.type : 'n/a') + ' keep=' + (keep ? (keep.paused ? 'paused' : 'playing') : 'none') + ' ambEl=' + (ambEl ? (ambEl.paused ? 'paused' : 'playing t=' + ambEl.currentTime.toFixed(1)) : 'none') +
-        '\nev=' + evs.join('');
+        '\nduck=' + duckF.toFixed(2) + ' vol=' + (ambEl ? ambEl.volume.toFixed(2) : '-') + ' open=' + (openingStarted ? ((performance.now() - openingStarted) / 1000).toFixed(1) + 's' : '-') + '\nev=' + evs.join('');
     }, 400);
   }
 })();
